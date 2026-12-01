@@ -135,7 +135,28 @@ void loop() {
  * @brief Konfigurasi hardware Task Watchdog Timer (TWDT) untuk loopTask.
  */
 void initWatchdog() {
+#if defined(ESP_IDF_VERSION) && defined(ESP_IDF_VERSION_VAL) && \
+    (ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0))
+    uint32_t idleCoreMask = 0;
+#ifdef CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0
+    idleCoreMask |= (1U << 0);
+#endif
+#ifdef CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1
+    idleCoreMask |= (1U << 1);
+#endif
+
+    esp_task_wdt_config_t twdtConfig = {};
+    twdtConfig.timeout_ms     = static_cast<uint32_t>(WDT_TIMEOUT_SECONDS) * 1000U;
+    twdtConfig.idle_core_mask = idleCoreMask;
+    twdtConfig.trigger_panic  = true;
+
+    // ESP-IDF v5+ / Arduino-ESP32 v3+ biasanya sudah menginisialisasi TWDT saat boot
+    esp_err_t initErr = (esp_task_wdt_status(NULL) == ESP_ERR_INVALID_STATE)
+                            ? esp_task_wdt_init(&twdtConfig)
+                            : esp_task_wdt_reconfigure(&twdtConfig);
+#else
     esp_err_t initErr = esp_task_wdt_init(WDT_TIMEOUT_SECONDS, true);
+#endif
     if (initErr != ESP_OK) {
         Serial.printf("[WARN] TWDT init gagal (err=0x%x)\n", initErr);
         return;

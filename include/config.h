@@ -17,8 +17,8 @@
 //  PIN GPIO — LED INDIKATOR
 // ═══════════════════════════════════════════════════════════════════
 #define LED_GREEN_PIN   25   // LED Hijau  — Status Normal / Aman
-#define LED_YELLOW_PIN  26   // LED Kuning — Status Periodic Jamming (berkedip)
-#define LED_RED_PIN     27   // LED Merah  — Status Constant Jamming (solid)
+#define LED_YELLOW_PIN  27   // LED Kuning — Status Periodic Jamming (berkedip)
+#define LED_RED_PIN     26   // LED Merah  — Status Constant Jamming (solid)
 
 // ═══════════════════════════════════════════════════════════════════
 //  PIN GPIO — OLED SSD1306 (I2C)
