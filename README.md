@@ -6,7 +6,7 @@
 [![Display](https://img.shields.io/badge/OLED-SSD1306%20128x64%20I2C-lightblue.svg)](https://learn.adafruit.com/monochrome-oled-breakouts)
 [![Safety](https://img.shields.io/badge/Reliability-Task%20Watchdog%20(TWDT)-brightgreen.svg)](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/wdts.html)
 [![Institution](https://img.shields.io/badge/Institusi-Politeknik%20Negeri%20Batam-blue)](https://www.polibatam.ac.id/)
-[![Team](https://img.shields.io/badge/PBL-PBLIF3--MC09-green.svg)](#identitas-proyek-tim--pembagian-tugas)
+![PBL](https://img.shields.io/badge/PBL-PBLIF3--MC09-green.svg)
 
 > **Proyek Berbasis Pembelajaran (Project-Based Learning - PBL)**  
 > Mata Kuliah Terintegrasi:  
@@ -15,7 +15,6 @@
 > - **IF315 - Rekayasa Perangkat Lunak Lanjut**  
 > - **IF318 - Statistika**  
 > Kelas: **IF Malam C** | Semester: **III (Ganjil 2026/2027)**  
-> Lokasi Repositori: `D:\3312511092\SEM III\IF316 - Mata Kuliah Pilihan 1 IoT\!Proyek\PBLIF3-MC09`
 
 ---
 
@@ -38,7 +37,7 @@
   - [2. Status Normal (Aman)](#2-status-normal-aman)
   - [3. Status Constant Jamming (Bahaya)](#3-status-constant-jamming-bahaya)
   - [4. Status Periodic Jamming (Waspada)](#4-status-periodic-jamming-waspada)
-  - [5. Status Menunggu Sinyal (Standby & Timeout Fail-Safe)](#5-status-menunggu-sinyal-standby--timeout-fail-safe)
+  - [5. Status Standby / Menunggu Sinyal (Timeout Fail-Safe)](#5-status-standby--menunggu-sinyal-timeout-fail-safe)
 - [📡 Protokol Komunikasi Data Serial](#protokol-komunikasi-data-serial)
   - [Tabel Daftar Perintah](#tabel-daftar-perintah)
 - [🚀 Panduan Instalasi & Menjalankan](#panduan-instalasi--menjalankan)
@@ -49,10 +48,6 @@
   - [2. Uji Otomatis via Skrip Python](#2-uji-otomatis-via-skrip-python)
   - [3. Uji Keandalan Watchdog Timer (Simulasi Freeze)](#3-uji-keandalan-watchdog-timer-simulasi-freeze)
   - [4. Uji Timeout Fail-Safe Ketiadaan Data Serial](#4-uji-timeout-fail-safe-ketiadaan-data-serial)
-- [👥 Identitas Proyek, Tim & Pembagian Tugas](#identitas-proyek-tim--pembagian-tugas)
-  - [1. Identitas Akademik](#1-identitas-akademik)
-  - [2. Anggota Tim & Pembagian Tugas (Task Assignment)](#2-anggota-tim--pembagian-tugas-task-assignment)
-  - [3. Stakeholder & Pembimbing](#3-stakeholder--pembimbing)
 - [📄 Lisensi](#lisensi)
 
 ---
@@ -77,22 +72,20 @@ Perangkat ini dirancang sebagai **unit visualizer portabel mandiri berbasis mikr
 <a id="fitur-utama-sistem"></a>
 ## ✨ Fitur Utama Sistem
 
-- 🔄 **Self-Test & Splash Screen Otomatis**: Inisialisasi awal layar OLED (3000 ms) serta pengujian penyalaan serentak seluruh LED (1000 ms) saat awal booting untuk memastikan integritas layar dan tidak ada LED yang putus.
+- 🔄 **Self-Test & Splash Screen Otomatis**: Inisialisasi awal layar OLED selama `3000 ms` (`SPLASH_DURATION_MS`) serta pengujian penyalaan serentak seluruh LED selama `1000 ms` (`LED_SELFTEST_DURATION_MS`) secara non-blocking saat awal booting untuk memastikan kesiapan layar dan indikator LED.
 - 🚦 **Indikator Tri-Color LED Tegas**:
   - 🟢 **Hijau (Solid)**: Spektrum Maritim Normal / Kondisi Aman (`STATE_NORMAL`).
   - 🟡 **Kuning (Berkedip Ritmis 500 ms)**: Terdeteksi *Periodic Jamming* / Interferensi Berkala (`STATE_PERIODIC_JAMMING`).
   - 🔴 **Merah (Solid Bahaya)**: Terdeteksi *Constant Jamming* / Sinyal Terblokir Total (`STATE_CONSTANT_JAMMING`).
-- 🖥️ **Antarmuka Grafis OLED 128x64 Piksel**: Menampilkan teks status kontras tinggi, identitas frekuensi maritim (VHF Ch.16 & AIS), serta grafik visual peringatan bahaya.
-- 🛡️ **Hardware Fail-Safe & Auto-Recovery (TWDT 5 Detik)**: Proteksi keandalan perangkat tingkat perangkat keras menggunakan **Task Watchdog Timer (TWDT)** bawaan ESP-IDF (`esp_task_wdt.h`). Sistem otomatis melakukan *hardware reboot* jika loop program mengalami *deadlock*, *freeze*, atau gangguan bus komunikasi I2C/UART tanpa memerlukan intervensi manusia.
-- ⏱️ **Serial Timeout & Fail-Safe State (10 Detik)**: Sistem secara cerdas mendeteksi ketiadaan aliran data serial dari host komputer selama lebih dari 10 detik (`SERIAL_TIMEOUT_MS`). Sistem secara otomatis berpindah ke `STATE_WAITING` (*"Menunggu Sinyal..."*) guna mencegah informasi basi (*stale data*).
-- ⚡ **Non-Blocking Execution (`millis()`)**: Animasi kedip LED, penghitungan timeout serial, dan pembacaan stream serial menggunakan penjadwalan waktu non-blocking `millis()`, sepenuhnya bebas dari fungsi `delay()` yang dapat mengunci eksekusi mikrokontroler.
-- 🔌 **Komunikasi Serial UART Standar (115200 bps)**: Format string data sederhana dan case-insensitive yang kompatibel secara *plug-and-play* dengan Raspberry Pi, mini PC, Python script, maupun mikrokontroler lain.
-- 🎮 **Mode Demo Otomatis**: Fitur demonstrasi mandiri yang dapat diaktifkan lewat perintah `DEMO` untuk mempresentasikan seluruh respon alat secara bergantian tiap 4 detik tanpa memerlukan komputer host.
+- 🖥️ **Antarmuka Grafis OLED 128x64 Piksel**: Menampilkan status kontras tinggi dengan hierarki 4 zona vertikal yang konsisten untuk keterbacaan jarak jauh.
+- 🛡️ **Hardware Fail-Safe & Auto-Recovery (TWDT 5 Detik)**: Proteksi keandalan perangkat tingkat perangkat keras menggunakan **Task Watchdog Timer (TWDT)** bawaan ESP-IDF (`esp_task_wdt.h`, kompatibel dengan ESP-IDF v4 & v5+). Sistem otomatis melakukan *hardware reboot* jika loop program mengalami *deadlock* atau *freeze* tanpa memerlukan intervensi manusia.
+- ⏱️ **Serial Timeout & Fail-Safe State (10 Detik)**: Sistem mendeteksi ketiadaan aliran data serial valid dari host komputer selama lebih dari 10 detik (`SERIAL_TIMEOUT_MS`), lalu secara otomatis berpindah ke `STATE_WAITING` (`STANDBY` — *"Menunggu Data Host"*) guna mencegah informasi basi (*stale data*).
+- ⚡ **Non-Blocking Execution (`millis()`)**: Animasi kedip LED, durasi self-test & splash screen, penghitungan timeout serial, dan pembacaan stream serial menggunakan penjadwalan non-blocking `millis()` tanpa `delay()` di dalam `loop()`.
+- 🔌 **Komunikasi Serial UART Standar (115200 bps)**: Format string data sederhana dan case-insensitive yang kompatibel secara *plug-and-play* dengan Raspberry Pi, mini PC, maupun skrip simulator Python (`tools/simulate_pi.py`).
 - 🔋 **Daya Mandiri Portabel (USB 5V)**: Efisien dan stabil ditenagai langsung menggunakan *powerbank* DC 5V maupun port USB host.
 
 ---
 
-<a id="sistem-keamanan-auto-recovery-watchdog-timer-wdt"></a>
 <a id="sistem-keamanan--auto-recovery-watchdog-timer---wdt"></a>
 ## 🛡️ Sistem Keamanan & Auto-Recovery (Watchdog Timer - WDT)
 
@@ -132,8 +125,8 @@ Pada ESP32, pengamanan diimplementasikan menggunakan **Task Watchdog Timer (TWDT
                                      v
            +---------------------------------------------------+
            |            Inisialisasi Hardware & TWDT           |
-           |     - esp_task_wdt_init(WDT_TIMEOUT, true)        |
-           |     - esp_task_wdt_add(NULL)                      |
+           |               - initWatchdog()                    |
+           |               - esp_task_wdt_add(NULL)            |
            +---------------------------------------------------+
                                      |
                                      v
@@ -144,7 +137,7 @@ Pada ESP32, pengamanan diimplementasikan menggunakan **Task Watchdog Timer (TWDT
                                      v
         +------> +---------------------------------------------------+
         |        |               Eksekusi Rutinitas loop()           |
-        |        |  - Parsing data serial dari Raspberry Pi          |
+        |        |  - Parsing data serial dari Raspberry Pi / PC     |
         |        |  - Pembaruan status OLED & animasi LED millis()   |
         |        +---------------------------------------------------+
         |                                  |
@@ -176,12 +169,12 @@ Pada ESP32, pengamanan diimplementasikan menggunakan **Task Watchdog Timer (TWDT
 Konfigurasi parameter pada `include/config.h`:
 ```cpp
 // ==========================================
-// WATCHDOG TIMER CONFIGURATION
+// TASK WATCHDOG TIMER (TWDT)
 // ==========================================
-#define WDT_TIMEOUT_SECONDS   5   // Batas waktu timeout sebelum auto-reboot (detik)
+#define WDT_TIMEOUT_SECONDS  5  // Batas waktu watchdog sebelum panic reset (detik)
 ```
 
-Integrasi pada `src/main.cpp`:
+Integrasi pada `src/main.cpp` (mendukung ESP-IDF v5+ maupun versi sebelumnya via `initWatchdog()`):
 ```cpp
 #include <Arduino.h>
 #include <esp_task_wdt.h>
@@ -189,23 +182,20 @@ Integrasi pada `src/main.cpp`:
 
 void setup() {
     Serial.begin(SERIAL_BAUD_RATE);
-
-    // 1. Inisialisasi Task Watchdog Timer (TWDT)
-    // Parameter: timeout dalam detik, panic = true (hardware reboot jika timeout)
-    esp_task_wdt_init(WDT_TIMEOUT_SECONDS, true);
-    esp_task_wdt_add(NULL); // Daftarkan loopTask saat ini ke pengawasan watchdog
-
-    // 2. Inisialisasi hardware (LED, OLED, Self-test)
-    // ...
+    // Inisialisasi OLED, LED, dan Task Watchdog Timer (TWDT)
+    initWatchdog();
+    // Mulai Splash Screen & Self-Test LED secara non-blocking
+    applyState(STATE_SPLASH, true);
 }
 
 void loop() {
-    // 3. Reset/Feed Watchdog di setiap siklus loop sehat
+    // Reset/Feed Watchdog di setiap siklus loop sehat
     esp_task_wdt_reset();
 
-    // 4. Proses komunikasi serial & render status OLED/LED (non-blocking)
+    // Proses komunikasi serial, timeout fail-safe, LED & splash screen (non-blocking)
     handleSerialInput();
-    updateSystemState();
+    handleSerialTimeout();
+    leds.update();
 }
 ```
 
@@ -214,34 +204,32 @@ void loop() {
 <a id="struktur-folder-proyek-iot-arsitektur-oop-modular"></a>
 ## 📂 Struktur Folder Proyek IoT (Arsitektur OOP Modular)
 
-Struktur direktori firmware dan modul pendukung pada path lokal:  
-`D:Ù2511092\SEM III\IF316 - Mata Kuliah Pilihan 1 IoT\!Proyek\PBLIF3-MC09`
+Struktur direktori firmware dan modul pendukung proyek:
 
 ```text
 PBLIF3-MC09/
 ├── platformio.ini                 # Konfigurasi PlatformIO (board, framework, baudrate, lib_deps)
-├── README.md                      # Dokumentasi komprehensif proyek GitHub
-├── AGENTS.md                      # Panduan instruksi, arsitektur, dan SOP untuk coding agent
+├── README.md                      # Dokumentasi utama proyek
 │
 ├── include/                       # Header file (.h) - Deklarasi Class & Konfigurasi Sistem
 │   ├── README                     # Informasi direktori include PlatformIO
-│   ├── config.h                   # Single Source of Truth: Definisi pin, baudrate, timing, WDT & enum state
+│   ├── config.h                   # Single Source of Truth: Pin GPIO, baudrate, timing, WDT & enum state
 │   ├── LedController.h            # Header Class Hardware: Pengendali fisik 3 LED (self-test, solid, blink)
-│   ├── SplashScreen.h             # Header Class View: Tampilan boot splash screen & identitas sistem
-│   ├── NormalStatus.h             # Header Class View: Tampilan OLED status Normal ("Status: Aman")
-│   ├── ConstantJammingStatus.h    # Header Class View: Tampilan OLED status Constant Jamming (Bahaya)
-│   └── PeriodicJammingStatus.h    # Header Class View: Tampilan OLED status Periodic Jamming (Waspada)
+│   ├── SplashScreen.h             # Header Class View: Tampilan boot splash screen & self-test LED
+│   ├── NormalStatus.h             # Header Class View: Tampilan OLED status Normal ("Status: Sinyal Aman")
+│   ├── ConstantJammingStatus.h    # Header Class View: Tampilan OLED status Constant Jamming ("BAHAYA!")
+│   └── PeriodicJammingStatus.h    # Header Class View: Tampilan OLED status Periodic Jamming ("PERIODIK")
 │
 ├── src/                           # Source code (.cpp) - Implementasi Logika Class & Main
-│   ├── LedController.cpp          # Implementasi fungsi kontrol fisik LED & timer blink non-blocking
-│   ├── SplashScreen.cpp           # Implementasi tata letak visual splash screen & self-test
+│   ├── LedController.cpp          # Implementasi kontrol fisik LED, self-test & timer blink non-blocking
+│   ├── SplashScreen.cpp           # Implementasi tata letak visual splash screen & self-test OLED
 │   ├── NormalStatus.cpp           # Implementasi visualisasi kondisi spektrum normal pada OLED
 │   ├── ConstantJammingStatus.cpp  # Implementasi visualisasi bahaya constant jamming pada OLED
 │   ├── PeriodicJammingStatus.cpp  # Implementasi visualisasi waspada periodic jamming pada OLED
 │   └── main.cpp                   # Orkestrator Sistem: Inisialisasi WDT, feeding loop, serial parser & state router
 │
 ├── tools/                         # Skrip utilitas pengujian & simulasi serial UART
-│   └── simulate_pi.py             # Simulator serial Python (simulasi pengirim label Raspberry Pi -> ESP32)
+│   └── simulate_pi.py             # Simulator serial Python (pengirim label Raspberry Pi/PC -> ESP32)
 │
 ├── lib/                           # Pustaka kustom tambahan (opsional)
 │   └── README
@@ -253,19 +241,18 @@ PBLIF3-MC09/
 <a id="penjelasan-arsitektur-class-oop"></a>
 ### Penjelasan Arsitektur Class OOP
 
-| Modul / File | Tipe Komponen | Tanggung Jawab & Fungsi Utama | Penanggung Jawab |
-| :--- | :---: | :--- | :---: |
-| `config.h` | **Config (SSOT)** | Mendefinisikan seluruh nomor pin GPIO, baudrate serial (115200), durasi splash (3000ms), durasi self-test (1000ms), interval blink kuning (500ms), timeout serial (10000ms), timeout TWDT (5s), dan enum `SystemState`. Dilarang hardcoding di file .cpp. | Galeh Wibisono |
-| `LedController` (`.h` / `.cpp`) | **Class (Hardware)** | Mengenkapsulasi kontrol fisik 3 LED: rutinitas self-test startup, aktivasi LED Hijau solid, LED Merah solid, kedipan ritmis non-blocking LED Kuning (`millis()`), dan pemadaman LED. | Galeh Wibisono |
-| `SplashScreen` (`.h` / `.cpp`) | **Class (View)** | Mengelola perancangan grafis OLED saat sistem pertama kali menyala: teks header `PBLIF3-MC09`, judul `MARITIME SPECTRUM JAMMING VISUALIZER`, serta baris status `SYSTEM SELF-TEST OK`. | Galeh Wibisono |
-| `NormalStatus` (`.h` / `.cpp`) | **Class (View)** | Mengelola visualisasi kondisi aman pada OLED: banner `SPECTRUM MONITOR`, kotak status `NORMAL`, teks `Status: Aman`, dan info frekuensi `CH16/AIS : NO NOISE`. | Galeh Wibisono |
-| `ConstantJammingStatus` (`.h` / `.cpp`) | **Class (View)** | Mengelola visualisasi bahaya pada OLED: inverted header `! PERINGATAN BAHAYA !`, judul `CONSTANT JAMMING`, teks `SINYAL TERBLOKIR TOTAL`, dan bar grafik derau spektrum penuh. | Muhamad Abid Al M. |
-| `PeriodicJammingStatus` (`.h` / `.cpp`) | **Class (View)** | Mengelola visualisasi waspada pada OLED: banner `PERINGATAN WASPADA`, judul `PERIODIC JAMMING`, indikator pulsa `* * * * *`, dan keterangan `INTERFERENSI BERKALA`. | Muhamad Abid Al M. |
-| `main.cpp` | **Controller** | Orkestrator utama: menginisialisasi Task Watchdog Timer (TWDT), feeding watchdog rutin di setiap putaran `loop()`, mem-parsing perintah serial non-blocking, mendeteksi timeout aliran serial, dan merouting transisi state sistem. | Galeh Wibisono & Integrasi |
+| Modul / File | Tipe Komponen | Tanggung Jawab & Fungsi Utama |
+| :--- | :---: | :--- |
+| `config.h` | **Config (SSOT)** | Mendefinisikan seluruh nomor pin GPIO (LED Hijau 25, Merah 26, Kuning 27, OLED SDA 21 / SCL 22 / `0x3C`), baudrate serial (`115200`), durasi splash (`3000 ms`), durasi self-test LED (`1000 ms`), interval blink kuning (`500 ms`), timeout serial (`10000 ms`), timeout TWDT (`5 s`), dan enum `SystemState`. |
+| `LedController` (`.h` / `.cpp`) | **Class (Hardware)** | Mengenkapsulasi kontrol fisik 3 LED: rutinitas self-test startup (`selfTest()` & `startSelfTest()` non-blocking), aktivasi LED Hijau solid (`setNormal()`), LED Merah solid (`setConstantJamming()`), kedip ritmis non-blocking LED Kuning via `millis()` (`setPeriodicJamming()`), dan `allOff()`. |
+| `SplashScreen` (`.h` / `.cpp`) | **Class (View)** | Mengelola tampilan OLED saat sistem pertama kali menyala: header `[ PBLIF3 - MC09 ]`, judul `JAMMING`, subjudul `Visualizer Maritim`, serta footer status `Self-Test LED: AKTIF` → `Self-Test LED: OK` sambil memicu self-test LED non-blocking. |
+| `NormalStatus` (`.h` / `.cpp`) | **Class (View)** | Mengelola visualisasi kondisi aman pada OLED: header `SPEKTRUM MARITIM`, status utama `NORMAL`, subteks `Status: Sinyal Aman`, footer `VHF Ch.16 & AIS: OK`, dan aktivasi LED Hijau solid. |
+| `ConstantJammingStatus` (`.h` / `.cpp`) | **Class (View)** | Mengelola visualisasi bahaya pada OLED: inverted header `! PERINGATAN BAHAYA !`, status utama `BAHAYA!`, subteks `Sinyal Blokir Total`, footer `Noise: 100% Putus`, dan aktivasi LED Merah solid. |
+| `PeriodicJammingStatus` (`.h` / `.cpp`) | **Class (View)** | Mengelola visualisasi waspada pada OLED: inverted header `PERINGATAN WASPADA`, status utama `PERIODIK`, subteks `Interferensi Berkala`, footer `Paket AIS Terganggu`, dan aktivasi kedip ritmis LED Kuning 500 ms. |
+| `main.cpp` | **Controller** | Orkestrator utama: inisialisasi Task Watchdog Timer (`initWatchdog()`), feeding watchdog rutin di setiap putaran `loop()`, parser perintah serial non-blocking, deteksi timeout serial 10 detik (`STATE_WAITING` / `STANDBY`), skenario uji `FREEZE`, dan routing transisi state (`applyState()`). |
 
 ---
 
-<a id="spesifikasi-perangkat-keras-wiring"></a>
 <a id="spesifikasi-perangkat-keras--wiring"></a>
 ## 🛠️ Spesifikasi Perangkat Keras & Wiring
 
@@ -273,7 +260,7 @@ PBLIF3-MC09/
 ### 1. Daftar Komponen
 
 1. **ESP32 DOIT DevKit V1** (30 Pin / 38 Pin) — Mikrokontroler utama berbasis ESP-WROOM-32.
-2. **Modul Layar OLED 0.96 Inch Monochrome** — Resolusi 128x64 Piksel, Driver IC SSD1306, Antarmuka I2C.
+2. **Modul Layar OLED 0.96 Inch Monochrome** — Resolusi 128x64 Piksel, Driver IC SSD1306, Antarmuka I2C (Alamat `0x3C`).
 3. **LED Indikator 5mm**:
    - 1x LED Hijau (Indikator Status Normal / Aman)
    - 1x LED Kuning / Oranye (Indikator Status Periodic Jamming / Waspada)
@@ -287,15 +274,15 @@ PBLIF3-MC09/
 
 | Komponen | Pin Modul | Pin ESP32 DevKit V1 | Keterangan Sambungan |
 | :--- | :--- | :--- | :--- |
-| **OLED 0.96" SSD1306** | VCC | **3.3V / VIN** | Suplai tegangan daya 3.3V DC |
+| **OLED 0.96" SSD1306** | VCC | **3.3V** | Suplai tegangan daya 3.3V DC |
 | | GND | **GND** | Ground bersama (*common ground*) |
 | | SCL | **GPIO 22 (D22)** | Jalur bus I2C Clock (SCL) |
 | | SDA | **GPIO 21 (D21)** | Jalur bus I2C Data (SDA) |
 | **LED Hijau (Aman)** | Anoda (+) | **GPIO 25 (D25)** | Dihubungkan seri via resistor pembatas arus 220Ω - 330Ω |
 | | Katoda (-) | **GND** | Ground |
-| **LED Kuning (Waspada)** | Anoda (+) | **GPIO 26 (D26)** | Dihubungkan seri via resistor pembatas arus 220Ω - 330Ω |
+| **LED Merah (Bahaya)** | Anoda (+) | **GPIO 26 (D26)** | Dihubungkan seri via resistor pembatas arus 220Ω - 330Ω |
 | | Katoda (-) | **GND** | Ground |
-| **LED Merah (Bahaya)** | Anoda (+) | **GPIO 27 (D27)** | Dihubungkan seri via resistor pembatas arus 220Ω - 330Ω |
+| **LED Kuning (Waspada)** | Anoda (+) | **GPIO 27 (D27)** | Dihubungkan seri via resistor pembatas arus 220Ω - 330Ω |
 | | Katoda (-) | **GND** | Ground |
 
 <a id="3-diagram-skematik-sirkuit-ascii-art"></a>
@@ -313,50 +300,47 @@ PBLIF3-MC09/
        |  [D25] -----> [220R - 330R] -----> [Anoda (+) LED Hijau]    |
        |                                    [Katoda (-) LED Hijau] -> GND
        |                                                             |
-       |  [D26] -----> [220R - 330R] -----> [Anoda (+) LED Kuning]   |
-       |                                    [Katoda (-) LED Kuning] -> GND
+       |  [D26] -----> [220R - 330R] -----> [Anoda (+) LED Merah]    |
+       |                                    [Katoda (-) LED Merah] -> GND
        |                                                             |
-       |  [D27] -----> [220R - 330R] -----> [Anoda (+) LED Merah]    |
-       |                                    [Katoda (-) LED Merah]  -> GND
+       |  [D27] -----> [220R - 330R] -----> [Anoda (+) LED Kuning]   |
+       |                                    [Katoda (-) LED Kuning] -> GND
        +-------------------------------------------------------------+
 ```
 
 ---
 
-<a id="status-output-logika-indikator-oled-led"></a>
 <a id="status-output--logika-indikator-oled--led"></a>
 ## 📊 Status Output & Logika Indikator (OLED & LED)
 
 Sistem mengelola **5 kondisi (state)** operasional:
 
-| No | State Sistem | Masukan Serial UART | Output Layar OLED | LED Hijau (D25) | LED Kuning (D26) | LED Merah (D27) |
+| No | State Sistem | Pemicu / Masukan Serial UART | Output Layar OLED | LED Hijau (D25) | LED Merah (D26) | LED Kuning (D27) |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: |
-| **1** | **Splash Screen & Self-Test** | *Saat Booting / Reset TWDT / Perintah `TEST`* | Info Proyek & Status Self-Test OK | 💡 **ON** (Tes 1s) | 💡 **ON** (Tes 1s) | 💡 **ON** (Tes 1s) |
-| **2** | **Status Normal** | `NORMAL` atau `1` | `[ NORMAL ]` - Status: Aman | 🟢 **ON (Solid)** | ⚪ OFF | ⚪ OFF |
-| **3** | **Constant Jamming** | `CONSTANT_JAMMING` atau `2` | `! PERINGATAN BAHAYA !` - Sinyal Terblokir | ⚪ OFF | ⚪ OFF | 🔴 **ON (Solid)** |
-| **4** | **Periodic Jamming** | `PERIODIC_JAMMING` atau `3` | `PERINGATAN WASPADA` - Interferensi Berkala | ⚪ OFF | 🟡 **BLINK (500ms)** | ⚪ OFF |
-| **5** | **Menunggu Sinyal** | *Ketiadaan aliran data serial > 10 Detik* | `MENUNGGU SINYAL...` - Standby Host | ⚪ OFF | ⚪ OFF | ⚪ OFF |
+| **1** | **Splash Screen & Self-Test** | *Saat Booting / Reset TWDT* | `[ PBLIF3 - MC09 ]` — `JAMMING` (`Self-Test LED: AKTIF` → `OK`) | 💡 **ON** (Tes 1s) | 💡 **ON** (Tes 1s) | 💡 **ON** (Tes 1s) |
+| **2** | **Status Normal** | `NORMAL`, `STATUS:NORMAL`, atau `1` | `NORMAL` — `Status: Sinyal Aman` | 🟢 **ON (Solid)** | ⚪ OFF | ⚪ OFF |
+| **3** | **Constant Jamming** | `CONSTANT`, `CONSTANT_JAMMING`, atau `2` | `! PERINGATAN BAHAYA !` — `BAHAYA!` (`Sinyal Blokir Total`) | ⚪ OFF | 🔴 **ON (Solid)** | ⚪ OFF |
+| **4** | **Periodic Jamming** | `PERIODIC`, `PERIODIC_JAMMING`, atau `3` | `PERINGATAN WASPADA` — `PERIODIK` (`Interferensi Berkala`) | ⚪ OFF | ⚪ OFF | 🟡 **BLINK (500ms)** |
+| **5** | **Standby (Menunggu Sinyal)** | *Setelah Splash / Timeout Serial > 10 Detik* | `STANDBY` — `Sinyal Belum Dipindai` (`Menunggu Data Host`) | ⚪ OFF | ⚪ OFF | ⚪ OFF |
 
 ---
 
-<a id="1-splash-screen-self-test-pengetesan-awal-oled-led"></a>
 <a id="1-splash-screen--self-test-pengetesan-awal-oled--led"></a>
 ### 1. Splash Screen & Self-Test (Pengetesan Awal OLED & LED)
-* **Tujuan**: Memverifikasi kesiapan display grafis dan memastikan ketiga lampu indikator LED berfungsi sempurna tanpa ada jalur yang putus sebelum menerima aliran data dari host.
-* **Perilaku LED**:
-  1. Seluruh LED (Hijau, Kuning, Merah) menyala serentak selama 1000 ms (`LED_SELFTEST_DURATION_MS`).
-  2. Seluruh LED mati sejenak.
-  3. LED menyala berurutan (*running chase*): Hijau $ightarrow$ Kuning $ightarrow$ Merah $ightarrow$ Selesai.
+* **Tujuan**: Memverifikasi kesiapan display grafis dan memastikan ketiga lampu indikator LED berfungsi sebelum menerima data dari host.
+* **Perilaku LED & Transisi**:
+  1. Seluruh LED (Hijau, Merah, Kuning) menyala serentak selama `1000 ms` (`LED_SELFTEST_DURATION_MS`) secara non-blocking.
+  2. Setelah `1000 ms`, seluruh LED padam otomatis dan footer OLED berubah dari `Self-Test LED: AKTIF` menjadi `Self-Test LED: OK`.
+  3. Setelah total durasi `3000 ms` (`SPLASH_DURATION_MS`) tercapai, sistem otomatis beralih ke status `STANDBY` (`STATE_WAITING`).
 * **Tampilan OLED (Durasi 3000 ms)**:
 ```text
 +------------------------------+
-| [ PBLIF3 - MC09 ]            |
+|      [ PBLIF3 - MC09 ]       |
 |                              |
-|      MARITIME SPECTRUM       |
-|      JAMMING VISUALIZER      |
+|           JAMMING            |
+|      Visualizer Maritim      |
 | ---------------------------- |
-|       SYSTEM SELF-TEST       |
-|          STATUS: OK          |
+|     Self-Test LED: AKTIF     |
 +------------------------------+
 ```
 
@@ -365,18 +349,17 @@ Sistem mengelola **5 kondisi (state)** operasional:
 <a id="2-status-normal-aman"></a>
 ### 2. Status Normal (Aman)
 * **Kondisi**: Sinyal maritim VHF Ch. 16 dan pelacak AIS beroperasi dalam kondisi spektrum bersih tanpa derau jamming.
-* **Perilaku LED**: **LED Hijau ON (Solid)**, LED Kuning OFF, LED Merah OFF.
+* **Perilaku LED**: **LED Hijau ON (Solid)**, LED Merah OFF, LED Kuning OFF.
 * **Tampilan OLED**:
 ```text
 +------------------------------+
-| SPECTRUM MONITOR             |
+|       SPEKTRUM MARITIM       |
 | ---------------------------- |
-| +--------------------------+ |
-| |        NORMAL            | |
-| |      [STATUS: AMAN]      | |
-| +--------------------------+ |
+|                              |
+|            NORMAL            |
+|     Status: Sinyal Aman      |
 | ---------------------------- |
-| CH16/AIS : NO NOISE          |
+|     VHF Ch.16 & AIS: OK      |
 +------------------------------+
 ```
 
@@ -389,13 +372,12 @@ Sistem mengelola **5 kondisi (state)** operasional:
 * **Tampilan OLED**:
 ```text
 +------------------------------+
-| ! PERINGATAN BAHAYA !        |
+|    ! PERINGATAN BAHAYA !     |
 |                              |
-| CONSTANT JAMMING             |
-| ============================ |
-| SINYAL TERBLOKIR TOTAL       |
-| Spektrum: Full Noise         |
-| [██████████████████████████] |
+|           BAHAYA!            |
+|     Sinyal Blokir Total      |
+| ---------------------------- |
+|      Noise: 100% Putus       |
 +------------------------------+
 ```
 
@@ -404,39 +386,36 @@ Sistem mengelola **5 kondisi (state)** operasional:
 <a id="4-status-periodic-jamming-waspada"></a>
 ### 4. Status Periodic Jamming (Waspada)
 * **Kondisi**: Terdeteksi gelombang pengacau pulsa periodik (*pulsed interference*) yang memutus transmisi paket data AIS secara berkala.
-* **Perilaku LED**: **LED Kuning berkedip ritmis (*pulsing blink*)** setiap 500 ms secara *non-blocking* (`PERIODIC_BLINK_INTERVAL`), LED Hijau OFF, LED Merah OFF.
+* **Perilaku LED**: **LED Kuning berkedip ritmis** setiap `500 ms` secara *non-blocking* (`PERIODIC_BLINK_INTERVAL`), LED Hijau OFF, LED Merah OFF.
 * **Tampilan OLED**:
 ```text
 +------------------------------+
-| PERINGATAN WASPADA           |
+|      PERINGATAN WASPADA      |
 | ---------------------------- |
-| PERIODIC JAMMING             |
-|  *   *   *   *   *   *   *   |
-| INTERFERENSI BERKALA         |
-| Pola: Pulsed RF Peak         |
+|           PERIODIK           |
+|     Interferensi Berkala     |
 | ---------------------------- |
+|     Paket AIS Terganggu      |
 +------------------------------+
 ```
 
 ---
 
-<a id="5-status-menunggu-sinyal-standby-timeout-fail-safe"></a>
-<a id="5-status-menunggu-sinyal-standby--timeout-fail-safe"></a>
-### 5. Status Menunggu Sinyal (Standby & Timeout Fail-Safe)
-* **Kondisi**: Host pemroses (Raspberry Pi/PC) belum terhubung, mengalami crash, atau tidak mengirimkan data serial selama lebih dari 10 detik (`SERIAL_TIMEOUT_MS`).
+<a id="5-status-standby--menunggu-sinyal-timeout-fail-safe"></a>
+### 5. Status Standby / Menunggu Sinyal (Timeout Fail-Safe)
+* **Kondisi**: Sistem baru selesai booting, host pemroses (Raspberry Pi/PC) belum mengirim data, atau tidak ada perintah valid selama lebih dari 10 detik (`SERIAL_TIMEOUT_MS`).
 * **Tujuan**: Mencegah visualizer menampilkan status lama yang membingungkan (*stale data failure*).
-* **Perilaku LED**: Seluruh LED (Hijau, Kuning, Merah) OFF dalam mode standby.
+* **Perilaku LED**: Seluruh LED (Hijau, Merah, Kuning) OFF dalam mode standby.
 * **Tampilan OLED**:
 ```text
 +------------------------------+
-| SPECTRUM MONITOR             |
+|       SPEKTRUM MARITIM       |
 | ---------------------------- |
-|       MENUNGGU SINYAL...     |
 |                              |
-|   [ Standby / No Data ]      |
-|                              |
+|           STANDBY            |
+|    Sinyal Belum Dipindai     |
 | ---------------------------- |
-| Hubungkan Host Serial USB    |
+|      Menunggu Data Host      |
 +------------------------------+
 ```
 
@@ -450,9 +429,7 @@ Modul visualizer ESP32 berkomunikasi dengan komputer utama (*Raspberry Pi / PC*)
 * **Data Bits**: `8`
 * **Parity**: `None`
 * **Stop Bits**: `1`
-* **Karakter Akhir Baris**: `
-` (*Newline*) atau `
-` (*CRLF*)
+* **Karakter Akhir Baris**: `\n` (*Newline*), `\r` (*CR*), atau `\r\n` (*CRLF*)
 * **Pemrosesan String**: Case-insensitive (mendukung huruf besar maupun kecil) dengan pembersihan spasi (`.trim()`).
 
 <a id="tabel-daftar-perintah"></a>
@@ -460,29 +437,21 @@ Modul visualizer ESP32 berkomunikasi dengan komputer utama (*Raspberry Pi / PC*)
 
 | Perintah String | Karakter Cepat | Efek pada Sistem Visualizer |
 | :--- | :---: | :--- |
-| `NORMAL` | `1` | Mengaktifkan Status Normal (LED Hijau ON solid, OLED: "Status: Aman") |
-| `CONSTANT_JAMMING` atau `CONSTANT` | `2` | Mengaktifkan Status Constant Jamming (LED Merah ON solid, OLED peringatan bahaya) |
-| `PERIODIC_JAMMING` atau `PERIODIC` | `3` | Mengaktifkan Status Periodic Jamming (LED Kuning kedip ritmis 500 ms) |
-| `TEST` atau `SPLASH` | `0` | Menjalankan ulang pengujian hardware self-test dan splash screen |
-| `FREEZE` | `9` | **Simulasi Crash/Hang**: Mengunci loop eksekusi secara sengaja untuk menguji keandalan auto-reboot oleh Task Watchdog Timer (TWDT) |
-| `DEMO` | - | Mengaktifkan/menonaktifkan siklus demonstrasi mandiri otomatis tiap 4 detik |
-| `HELP` | - | Mencetak daftar panduan seluruh perintah serial ke Serial Monitor |
+| `NORMAL` atau `STATUS:NORMAL` | `1` | Mengaktifkan Status Normal (LED Hijau ON solid, OLED: `NORMAL` / `Status: Sinyal Aman`) |
+| `CONSTANT` atau `CONSTANT_JAMMING` | `2` | Mengaktifkan Status Constant Jamming (LED Merah ON solid, OLED: `BAHAYA!`) |
+| `PERIODIC` atau `PERIODIC_JAMMING` | `3` | Mengaktifkan Status Periodic Jamming (LED Kuning kedip ritmis 500 ms, OLED: `PERIODIK`) |
+| `FREEZE` | `9` | **Simulasi Crash/Hang**: Mengunci loop eksekusi secara sengaja untuk menguji auto-reboot Task Watchdog Timer (TWDT) dalam 5 detik |
 
 ---
 
-<a id="panduan-instalasi-menjalankan"></a>
 <a id="panduan-instalasi--menjalankan"></a>
 ## 🚀 Panduan Instalasi & Menjalankan
 
-<a id="opsi-a-menggunakan-platformio-vs-code-direkomendasikan"></a>
 <a id="opsi-a-menggunakan-platformio-vs-code---direkomendasikan"></a>
 ### Opsi A: Menggunakan PlatformIO (VS Code) - Direkomendasikan
 
 1. **Buka Folder Proyek**:
-   Buka VS Code, pilih **File -> Open Folder**, lalu arahkan ke:
-   ```text
-   D:Ù2511092\SEM III\IF316 - Mata Kuliah Pilihan 1 IoT\!Proyek\PBLIF3-MC09
-   ```
+   Buka VS Code, pilih **File -> Open Folder**, lalu arahkan ke folder root proyek `PBLIF3-MC09`.
 2. **Kompilasi Firmware (Build)**:
    Klik ikon centang `✓` (**PlatformIO: Build**) pada status bar bawah VS Code, atau jalankan perintah CLI:
    ```bash
@@ -515,23 +484,21 @@ Modul visualizer ESP32 berkomunikasi dengan komputer utama (*Raspberry Pi / PC*)
    - `Adafruit SSD1306`
    - `Adafruit GFX Library`
    - `Adafruit BusIO`
-6. Buka atau salin file program `src/main.cpp` serta seluruh header di folder `include/`.
+6. Buka atau salin file `src/main.cpp` beserta seluruh file implementasi `.cpp` di folder `src/` dan header `.h` di folder `include/`.
 7. Pilih nomor port COM yang sesuai, lalu klik **Upload**.
 
 ---
 
-<a id="pengujian-simulasi-serial"></a>
 <a id="pengujian--simulasi-serial"></a>
 ## 🧪 Pengujian & Simulasi Serial
 
 <a id="1-uji-manual-via-serial-monitor"></a>
 ### 1. Uji Manual via Serial Monitor
 Buka Serial Monitor pada baudrate `115200 bps`, pastikan opsi line ending disetel ke `Newline` atau `Both NL & CR`, lalu kirimkan perintah uji:
-- Kirim `1` atau `NORMAL` $ightarrow$ LED Hijau ON Solid, OLED menampilkan kondisi Aman.
-- Kirim `2` atau `CONSTANT_JAMMING` $ightarrow$ LED Merah ON Solid, OLED menampilkan Bahaya Sinyal Terblokir.
-- Kirim `3` atau `PERIODIC_JAMMING` $ightarrow$ LED Kuning berkedip ritmis 500 ms, OLED menampilkan Interferensi Berkala.
-- Kirim `DEMO` $ightarrow$ Sistem menjalankan transisi otomatis berulang tiap 4 detik.
-- Kirim `0` atau `TEST` $ightarrow$ Sistem menjalankan ulang prosedur self-test hardware.
+- Kirim `1`, `NORMAL`, atau `STATUS:NORMAL` → LED Hijau ON Solid, OLED menampilkan status `NORMAL`.
+- Kirim `2`, `CONSTANT`, atau `CONSTANT_JAMMING` → LED Merah ON Solid, OLED menampilkan peringatan `BAHAYA!`.
+- Kirim `3`, `PERIODIC`, atau `PERIODIC_JAMMING` → LED Kuning berkedip ritmis 500 ms, OLED menampilkan status `PERIODIK`.
+- Kirim `9` atau `FREEZE` → Menguji simulasi freeze untuk memicu auto-reboot Watchdog Timer (TWDT) dalam 5 detik.
 
 <a id="2-uji-otomatis-via-skrip-python"></a>
 ### 2. Uji Otomatis via Skrip Python
@@ -541,15 +508,18 @@ Untuk menyimulasikan output model deteksi jamming dari komputer utama (Raspberry
 # 1. Instalasi library serial
 pip install pyserial
 
-# 2. Jalankan skrip simulator
+# 2. Jalankan skrip simulator (mode menu interaktif)
 python tools/simulate_pi.py
+
+# Opsional: mode one-shot langsung mengirim satu perintah
+python tools/simulate_pi.py --cmd NORMAL
 ```
-Skrip akan mendeteksi port COM ESP32 secara otomatis dan menyediakan menu interaktif pengiriman sinyal kontinu maupun pengujian berkala.
+Skrip ini mendukung deteksi otomatis port serial USB ESP32 (`-p/--port`, `-b/--baud`, `-c/--cmd`), menampilkan log respon ESP32 secara real-time, serta menyediakan menu interaktif `[1]` `NORMAL`, `[2]` `CONSTANT JAMMING`, `[3]` `PERIODIC JAMMING`, `[4]` `SIMULASI FREEZE / UJI WATCHDOG`, dan `[0]` Keluar.
 
 <a id="3-uji-keandalan-watchdog-timer-simulasi-freeze"></a>
 ### 3. Uji Keandalan Watchdog Timer (Simulasi Freeze)
 Untuk memvalidasi keandalan mekanisme *hardware fail-safe*:
-1. Hubungkan ESP32 dan buka Serial Monitor pada baudrate `115200`.
+1. Hubungkan ESP32 dan buka Serial Monitor pada baudrate `115200` (atau pilih menu `[4]` pada `tools/simulate_pi.py`).
 2. Kirim perintah `FREEZE` atau `9`.
 3. Firmware akan dengan sengaja memasuki loop pengunci (*infinite blocking loop*) dan menghentikan rutinitas *feeding watchdog*.
 4. **Hasil Verifikasi**: Tepat setelah **5 detik**, subsistem pengawas hardware ESP32 TWDT memicu interupsi panic:
@@ -558,47 +528,13 @@ Untuk memvalidasi keandalan mekanisme *hardware fail-safe*:
    E (XXXXX) task_wdt:  - loopTask (CPU 1)
    Rebooting...
    ```
-5. Chip ESP32 seketika me-reboot CPU secara mandiri dan kembali ke status **Splash Screen & Self-Test** tanpa perlu tombol reset fisik ditekan oleh operator.
+5. Chip ESP32 seketika me-reboot CPU secara mandiri, mencetak `[RECOVERY] Sistem pulih otomatis dari Task Watchdog Reset!` di Serial Monitor, dan kembali ke status **Splash Screen & Self-Test** tanpa perlu tombol reset fisik ditekan oleh operator.
 
 <a id="4-uji-timeout-fail-safe-ketiadaan-data-serial"></a>
 ### 4. Uji Timeout Fail-Safe Ketiadaan Data Serial
 1. Kirimkan perintah status normal (`NORMAL`), amati LED Hijau menyala.
 2. Hentikan pengiriman data serial dan tunggu selama **10 detik**.
-3. **Hasil Verifikasi**: Sistem secara otomatis mendeteksi ketiadaan sinyal host (`SERIAL_TIMEOUT_MS`), mematikan LED, dan memperbarui layar OLED menjadi `MENUNGGU SINYAL... [Standby / No Data]`.
-
----
-
-<a id="identitas-proyek-tim-pembagian-tugas"></a>
-<a id="identitas-proyek-tim--pembagian-tugas"></a>
-## 👥 Identitas Proyek, Tim & Pembagian Tugas
-
-<a id="1-identitas-akademik"></a>
-### 1. Identitas Akademik
-* **Institusi**: Politeknik Negeri Batam
-* **Jurusan / Program Studi**: Jurusan Teknik Informatika / Sarjana Terapan Rekayasa Perangkat Lunak (D4 RPL)
-* **Semester / Kelas**: Semester III (Ganjil 2026/2027) / IF Malam C
-* **Mata Kuliah Terintegrasi**:
-  - **IF316 - Mata Kuliah Pilihan 1 IoT**
-  - **IF314 - Proyek Inovasi Agile**
-  - **IF315 - Rekayasa Perangkat Lunak Lanjut**
-  - **IF318 - Statistika**
-* **Kode Kelompok**: **PBLIF3-MC09**
-
-<a id="2-anggota-tim-pembagian-tugas-task-assignment"></a>
-<a id="2-anggota-tim--pembagian-tugas-task-assignment"></a>
-### 2. Anggota Tim & Pembagian Tugas (Task Assignment)
-
-| No | Nama Mahasiswa | NIM | Peran Pengembang | Rincian Tugas & Modul yang Dikembangkan |
-| :---: | :--- | :---: | :---: | :--- |
-| **1** | **Galeh Wibisono** | `3312511092` | **Pengembang 1** | **[T-09] Pemrograman Boot Splash Screen, Self-Test LED & Status Normal**:<br>• Perancangan tata letak grafis boot splash screen (`SplashScreen.h/.cpp`).<br>• Prosedur pengujian startup hardware 3 LED (`LedController.h/.cpp`).<br>• Visualisasi kondisi spektrum Normal/Aman pada OLED (`NormalStatus.h/.cpp`).<br><br>**[T-11] Proteksi Watchdog Timer & Fail-Safe Serial**:<br>• Implementasi Task Watchdog Timer (TWDT 5 detik) berbasis `<esp_task_wdt.h>`.<br>• Rutinitas non-blocking feeding watchdog pada `loop()`.<br>• Penanganan fail-safe timeout serial ketiadaan data 10 detik (`STATE_WAITING`).<br>• Perancangan skenario uji auto-reboot simulasi hang (`FREEZE`).<br>• Penyusunan konfigurasi tunggal hardware (`include/config.h`). |
-| **2** | **Muhamad Abid Al Mubarok** | `3312511099` | **Pengembang 2** | **[T-10] Pemrograman Visualisasi Constant Jamming & Periodic Jamming**:<br>• Perancangan antarmuka visual peringatan bahaya *Constant Jamming* pada OLED + aktivasi solid LED Merah (`ConstantJammingStatus.h/.cpp`).<br>• Perancangan antarmuka visual peringatan waspada *Periodic Jamming* pada OLED + kedip ritmis non-blocking LED Kuning 500 ms (`PeriodicJammingStatus.h/.cpp`).<br><br>**Pengujian & Integrasi**:<br>• Pengujian parsing komunikasi data serial UART bersama pengembang 1.<br>• Validasi interoperabilitas antarmuka class dengan controller utama. |
-
-<a id="3-stakeholder-pembimbing"></a>
-<a id="3-stakeholder--pembimbing"></a>
-### 3. Stakeholder & Pembimbing
-* **Pengusul Proyek**: Metta Santiputri, S.T., M.Sc., Ph.D.
-* **Klien / Product Owner**: Lettisia Nurdayenti
-* **Manajer Proyek (Manpro)**: Nur Cahyono Kurniawan, S.T., M.Kom., Ph.D.
+3. **Hasil Verifikasi**: Sistem secara otomatis mendeteksi ketiadaan data valid (`SERIAL_TIMEOUT_MS`), mematikan semua LED, dan memperbarui layar OLED menjadi `STANDBY` (`Sinyal Belum Dipindai` / `Menunggu Data Host`).
 
 ---
 
