@@ -1,15 +1,3 @@
-/**
- * @file config.h
- * @brief Single Source of Truth — Konfigurasi Hardware & Parameter Sistem
- *
- * Proyek  : PBLIF3-MC09 — Visualisasi Status Deteksi Jamming Spektrum Maritim
- * Board   : ESP32 DevKit V1 (esp32doit-devkit-v1)
- *
- * ATURAN  : Semua nomor pin GPIO, baudrate, alamat I2C, durasi waktu,
- *           parameter watchdog, dan definisi state WAJIB didefinisikan
- *           di file ini. Dilarang hardcoding di file .cpp manapun.
- */
-
 #ifndef CONFIG_H
 #define CONFIG_H
 

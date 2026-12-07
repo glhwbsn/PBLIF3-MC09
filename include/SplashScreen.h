@@ -1,18 +1,3 @@
-/**
- * @file SplashScreen.h
- * @brief [T-09] Class View — Tampilan OLED Boot Splash Screen & Self-Test LED
- *
- * Proyek  : PBLIF3-MC09 — Visualisasi Status Deteksi Jamming Spektrum Maritim
- * Board   : ESP32 DevKit V1
- * Penanggung Jawab : Muhamad Abid Al Mubarok (NIM: 3312511099)
- *
- * Tanggung jawab:
- *   - Menampilkan boot splash screen identitas sistem pada layar OLED SSD1306
- *   - Memicu self-test seluruh LED (Hijau, Kuning, Merah) secara non-blocking
- *   - Melacak durasi splash screen (SPLASH_DURATION_MS) berbasis millis()
- *   - Memperbarui keterangan status self-test OLED saat LED self-test selesai
- */
-
 #ifndef SPLASH_SCREEN_H
 #define SPLASH_SCREEN_H
 

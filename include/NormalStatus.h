@@ -1,17 +1,3 @@
-/**
- * @file NormalStatus.h
- * @brief [T-10] Class View — Tampilan OLED status Normal / Aman
- *
- * Proyek  : PBLIF3-MC09 — Visualisasi Status Deteksi Jamming Spektrum Maritim
- * Board   : ESP32 DevKit V1
- * Penanggung Jawab : Galeh Wibisono (NIM: 3312511092)
- *
- * Tanggung jawab:
- *   - Menampilkan tampilan status "Aman" / Normal pada layar OLED
- *   - Mengaktifkan LED Hijau secara solid (terus-menerus menyala)
- *   - Mematikan LED Kuning dan LED Merah
- */
-
 #ifndef NORMAL_STATUS_H
 #define NORMAL_STATUS_H
 

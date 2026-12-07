@@ -1,35 +1,3 @@
-/**
- * @file NormalStatus.cpp
- * @brief [T-10] Implementasi Class View — Visualisasi Status Normal / Aman
- *
- * Proyek  : PBLIF3-MC09 — Visualisasi Status Deteksi Jamming Spektrum Maritim
- * Board   : ESP32 DevKit V1
- *
- * Penanggung Jawab : Galeh Wibisono (NIM: 3312511092)
- *
- * Tanggung jawab modul ini:
- *   - Merender tampilan status "Normal / Aman" pada layar OLED
- *   - Mengaktifkan LED Hijau secara solid (terus-menerus menyala)
- *   - Memastikan LED Kuning dan LED Merah dalam keadaan padam
- *
- * Layout OLED 128x64 Piksel (Hierarki 4 Zona Vertikal):
- *   +------------------------------+
- *   |       SPEKTRUM MARITIM       |  <- Header sistem normal (Y: 2)
- *   | ---------------------------- |  <- Garis pemisah atas (Y: 12)
- *   |                              |
- *   |            NORMAL            |  <- Status teks besar size 2 (Y: 18..34)
- *   |     Status: Sinyal Aman      |  <- Subteks keterangan (Y: 36)
- *   | ---------------------------- |  <- Garis pemisah bawah (Y: 49)
- *   |     VHF Ch.16 & AIS: OK      |  <- Keterangan kanal maritim (Y: 54)
- *   +------------------------------+
- *
- * Catatan arsitektur:
- *   - Objek Adafruit_SSD1306 di-share via referensi dari main.cpp (tidak dimiliki class ini)
- *   - Kontrol LED didelegasikan sepenuhnya ke LedController (Separation of Concerns)
- *   - Tidak ada hardcoding pin GPIO atau interval waktu (semua dari config.h)
- *   - Method show() bersifat non-blocking dan aman dipanggil setiap siklus loop()
- */
-
 #include "NormalStatus.h"
 #include "config.h"
 

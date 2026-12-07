@@ -1,17 +1,3 @@
-/**
- * @file LedController.cpp
- * @brief Implementasi Class Hardware Controller — Pengendali 3x LED Indikator
- *
- * Proyek  : PBLIF3-MC09 — Visualisasi Status Deteksi Jamming Spektrum Maritim
- * Board   : ESP32 DevKit V1 (esp32doit-devkit-v1)
- *
- * ATURAN:
- *   - Semua pin dan interval waktu mengacu pada config.h (Single Source of Truth).
- *   - Tidak boleh ada hardcoding nilai pin atau durasi di file ini.
- *   - Kedipan LED menggunakan millis(), BUKAN delay().
- *   - delay() hanya digunakan pada selfTest() yang dipanggil di setup().
- */
-
 #include "LedController.h"
 
 // ═══════════════════════════════════════════════════════════════════
