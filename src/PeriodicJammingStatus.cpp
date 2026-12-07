@@ -1,34 +1,3 @@
-/**
- * @file PeriodicJammingStatus.cpp
- * @brief [T-12] Implementasi Class View — Visualisasi Status Periodic Jamming
- *
- * Proyek  : PBLIF3-MC09 — Visualisasi Status Deteksi Jamming Spektrum Maritim
- * Board   : ESP32 DevKit V1
- *
- * Penanggung Jawab : Muhamad Abid Al Mubarok (NIM: 3312511099)
- *
- * Tanggung jawab modul ini:
- *   - Merender tampilan peringatan waspada "Periodic Jamming" pada layar OLED
- *   - Mengaktifkan LED Kuning dalam mode kedip ritmis non-blocking (500 ms)
- *   - Memastikan LED Hijau dan LED Merah dalam keadaan padam
- *
- * Layout OLED 128x64 Piksel (Hierarki 4 Zona Vertikal):
- *   +------------------------------+
- *   |      PERINGATAN WASPADA      |  <- Inverted header bar putih (Y: 0..11)
- *   |                              |
- *   |           PERIODIK           |  <- Status teks besar size 2 (Y: 18..34)
- *   |     Interferensi Berkala     |  <- Subteks keterangan (Y: 36)
- *   | ---------------------------- |  <- Garis pemisah bawah (Y: 49)
- *   |     Paket AIS Terganggu      |  <- Dampak terhadap navigasi (Y: 54)
- *   +------------------------------+
- *
- * Catatan arsitektur:
- *   - Objek Adafruit_SSD1306 di-share via referensi dari main.cpp (tidak dimiliki class ini)
- *   - Kontrol LED didelegasikan sepenuhnya ke LedController (Separation of Concerns)
- *   - Tidak ada hardcoding pin GPIO atau interval waktu (semua dari config.h)
- *   - Method show() bersifat non-blocking dan aman dipanggil setiap siklus loop()
- */
-
 #include "PeriodicJammingStatus.h"
 #include "config.h"
 

@@ -1,21 +1,3 @@
-#!/usr/bin/env python3
-"""
-tools/simulate_pi.py
-====================
-Simulator Serial UART — Host Komputer (PC / Raspberry Pi) -> ESP32 Visualizer
-Proyek : PBLIF3-MC09 — Visualisasi Status Deteksi Jamming Spektrum Maritim
-Target : ESP32 DevKit V1
-
-Fitur:
-  - Deteksi otomatis port serial USB ESP32 (CP210x, CH340, FTDI, dll.)
-  - Thread pembaca respon serial ESP32 secara real-time
-  - 3 Pilihan Menu Pengujian Status:
-      [1] NORMAL (Status Aman -> LED Hijau Solid, OLED: Aman)
-      [2] CONSTANT JAMMING (Bahaya -> LED Merah Solid, OLED: Bahaya)
-      [3] PERIODIC JAMMING (Waspada -> LED Kuning Kedip 500ms, OLED: Waspada)
-      [0] Keluar (Exit)
-"""
-
 import sys
 import time
 import threading

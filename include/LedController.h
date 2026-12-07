@@ -1,25 +1,3 @@
-/**
- * @file LedController.h
- * @brief Class Hardware Controller — Pengendali 3x LED Indikator
- *
- * Proyek  : PBLIF3-MC09 — Visualisasi Status Deteksi Jamming Spektrum Maritim
- * Board   : ESP32 DevKit V1 (esp32doit-devkit-v1)
- *
- * Tanggung jawab:
- *   - Abstraksi hardware untuk seluruh LED indikator (Hijau, Kuning, Merah)
- *   - Menyediakan prosedur self-test saat booting [T-09]
- *   - Menyediakan pengaturan LED untuk setiap state sistem:
- *       • Normal [T-10]: LED Hijau solid ON
- *       • Constant Jamming [T-11]: LED Merah solid ON
- *       • Periodic Jamming [T-12]: LED Kuning berkedip ritmis non-blocking
- *   - Semua pin dan interval waktu mengacu pada config.h (Single Source of Truth)
- *
- * ATURAN:
- *   - Hanya class ini yang boleh memanggil digitalWrite() untuk pin LED.
- *   - Tidak boleh ada hardcoding pin atau interval di file ini maupun .cpp-nya.
- *   - Kedipan LED menggunakan millis(), BUKAN delay().
- */
-
 #ifndef LED_CONTROLLER_H
 #define LED_CONTROLLER_H
 

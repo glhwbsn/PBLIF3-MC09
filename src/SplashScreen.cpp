@@ -1,34 +1,3 @@
-/**
- * @file SplashScreen.cpp
- * @brief [T-09] Implementasi Class View — Boot Splash Screen & Self-Test LED
- *
- * Proyek  : PBLIF3-MC09 — Visualisasi Status Deteksi Jamming Spektrum Maritim
- * Board   : ESP32 DevKit V1
- *
- * Penanggung Jawab : Muhamad Abid Al Mubarok (NIM: 3312511099)
- *
- * Tanggung jawab modul ini:
- *   - Merender tampilan boot splash screen identitas sistem pada layar OLED
- *   - Mengaktifkan prosedur self-test seluruh LED melalui LedController secara non-blocking
- *   - Menyediakan tracking durasi SPLASH_DURATION_MS berbasis millis()
- *
- * Layout OLED 128x64 Piksel (Hierarki 4 Zona Vertikal):
- *   +------------------------------+
- *   |      [ PBLIF3 - MC09 ]       |  <- Header bar inverted (Y: 0..11)
- *   |                              |
- *   |           JAMMING            |  <- Judul besar size 2 (Y: 18..34)
- *   |      Visualizer Maritim      |  <- Subjudul size 1 (Y: 36)
- *   | ---------------------------- |  <- Garis pemisah bawah (Y: 49)
- *   |     Self-Test LED: AKTIF     |  <- Info proses self-test (Y: 54)
- *   +------------------------------+
- *
- * Catatan arsitektur:
- *   - Objek Adafruit_SSD1306 di-share via referensi dari main.cpp (tidak dimiliki class ini)
- *   - Kontrol LED didelegasikan sepenuhnya ke LedController (Separation of Concerns)
- *   - Tidak ada hardcoding pin GPIO atau interval waktu (semua dari config.h)
- *   - Bebas delay() sehingga aman untuk Task Watchdog Timer (TWDT) dan pemakaian di loop()
- */
-
 #include "SplashScreen.h"
 #include "config.h"
 
